@@ -96,6 +96,7 @@ function EditTaskForm({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Opsional"
+            className="min-h-24"
           />
         </div>
         <div className="space-y-2">

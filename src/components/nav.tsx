@@ -11,6 +11,7 @@ const links = [
   { href: "/riwayat", label: "Riwayat" },
   { href: "/meeting", label: "Meeting" },
   { href: "/keluhan", label: "Keluhan" },
+  { href: "/cari", label: "Cari" },
   { href: "/pengaturan", label: "Pengaturan" },
 ];
 

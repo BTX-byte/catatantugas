@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
+import { parseChecklist } from "@/lib/checklist";
 import type { Meeting } from "@/types/meeting";
 
 function formatMeetingDate(iso: string) {
@@ -10,8 +11,14 @@ function formatMeetingDate(iso: string) {
   });
 }
 
+function summarizeNotes(notes: string) {
+  const items = parseChecklist(notes);
+  return items.map((item) => item.text).join(", ");
+}
+
 export function MeetingItem({ meeting }: { meeting: Meeting }) {
-  const summary = meeting.decisions || meeting.agenda || meeting.notes;
+  const summary =
+    meeting.decisions || meeting.agenda || (meeting.notes && summarizeNotes(meeting.notes));
 
   return (
     <Link href={`/meeting/${meeting.id}`}>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -25,11 +26,13 @@ export function AddTaskForm({
 }: {
   onAdd: (input: {
     title: string;
+    description?: string;
     reminderAt?: string;
     repeatInterval?: RepeatInterval;
   }) => void;
 }) {
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [showReminder, setShowReminder] = useState(false);
   const [reminderAt, setReminderAt] = useState("");
   const [repeatInterval, setRepeatInterval] = useState<RepeatInterval>("none");
@@ -41,11 +44,13 @@ export function AddTaskForm({
     const hasReminder = showReminder && !!reminderAt;
     onAdd({
       title: trimmed,
+      description: description.trim() || undefined,
       reminderAt: hasReminder ? new Date(reminderAt).toISOString() : undefined,
       repeatInterval:
         hasReminder && repeatInterval !== "none" ? repeatInterval : undefined,
     });
     setTitle("");
+    setDescription("");
     setReminderAt("");
     setRepeatInterval("none");
     setShowReminder(false);
@@ -73,6 +78,13 @@ export function AddTaskForm({
           Tambah
         </Button>
       </div>
+      <Textarea
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        placeholder="Tambahkan catatan atau to-do list untuk tugas ini... (opsional)"
+        aria-label="Deskripsi tugas"
+        className="min-h-24"
+      />
       {showReminder && (
         <div className="flex flex-wrap items-center gap-2 pl-1">
           <Input

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MeetingFollowUps } from "@/components/meeting-follow-ups";
+import { ChecklistView } from "@/components/checklist-view";
+import { HashtagText } from "@/components/hashtag-text";
 import type { Meeting } from "@/types/meeting";
 
 function formatMeetingDate(iso: string) {
@@ -52,6 +54,30 @@ export function MeetingDetail({ id }: { id: string }) {
       cancelled = true;
     };
   }, [id]);
+
+  async function handleToggleNotes(nextNotes: string) {
+    if (!meeting) return;
+    const previous = meeting;
+    setMeeting({ ...meeting, notes: nextNotes });
+    try {
+      const response = await fetch(`/api/meetings/${meeting.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: meeting.title,
+          meetingDate: meeting.meetingDate,
+          agenda: meeting.agenda,
+          notes: nextNotes,
+          decisions: meeting.decisions,
+        }),
+      });
+      if (!response.ok) throw new Error();
+      const updated: Meeting = await response.json();
+      setMeeting(updated);
+    } catch {
+      setMeeting(previous);
+    }
+  }
 
   const backLink = (
     <Link
@@ -107,7 +133,7 @@ export function MeetingDetail({ id }: { id: string }) {
 
         <header className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">
-            {meeting.title}
+            <HashtagText text={meeting.title} />
           </h1>
           <p className="text-sm text-muted-foreground">
             {formatMeetingDate(meeting.meetingDate)}
@@ -122,7 +148,7 @@ export function MeetingDetail({ id }: { id: string }) {
           </CardHeader>
           <CardContent>
             <p className="text-sm whitespace-pre-wrap">
-              {meeting.agenda || "Tidak ada agenda."}
+              {meeting.agenda ? <HashtagText text={meeting.agenda} /> : "Tidak ada agenda."}
             </p>
           </CardContent>
         </Card>
@@ -134,9 +160,11 @@ export function MeetingDetail({ id }: { id: string }) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm whitespace-pre-wrap">
-              {meeting.notes || "Tidak ada catatan."}
-            </p>
+            {meeting.notes ? (
+              <ChecklistView value={meeting.notes} onToggle={handleToggleNotes} />
+            ) : (
+              <p className="text-sm text-muted-foreground">Tidak ada catatan.</p>
+            )}
           </CardContent>
         </Card>
 
@@ -148,7 +176,11 @@ export function MeetingDetail({ id }: { id: string }) {
           </CardHeader>
           <CardContent>
             <p className="text-sm whitespace-pre-wrap">
-              {meeting.decisions || "Belum ada keputusan yang dicatat."}
+              {meeting.decisions ? (
+                <HashtagText text={meeting.decisions} />
+              ) : (
+                "Belum ada keputusan yang dicatat."
+              )}
             </p>
           </CardContent>
         </Card>

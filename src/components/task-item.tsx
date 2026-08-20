@@ -1,6 +1,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { HashtagText } from "@/components/hashtag-text";
 import type { RepeatInterval, Task } from "@/types/task";
 import { Bell, Pencil, Repeat, Trash2, X } from "lucide-react";
 
@@ -63,10 +64,12 @@ export function TaskItem({
             isDone ? "text-sm font-medium line-through text-muted-foreground" : "text-sm font-medium"
           }
         >
-          {task.title}
+          <HashtagText text={task.title} />
         </p>
         {task.description && (
-          <p className="text-sm text-muted-foreground">{task.description}</p>
+          <p className="text-sm whitespace-pre-wrap text-muted-foreground">
+            <HashtagText text={task.description} />
+          </p>
         )}
         <div className="flex items-center gap-2">
           {isDone ? (

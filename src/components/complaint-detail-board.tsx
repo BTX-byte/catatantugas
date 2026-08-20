@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ComplaintStatusBadge } from "@/components/complaint-status-badge";
+import { HashtagText } from "@/components/hashtag-text";
 import { Plus } from "lucide-react";
 import type { Complaint, ComplaintStatus, ComplaintUpdate } from "@/types/complaint";
 
@@ -247,7 +248,7 @@ export function ComplaintDetailBoard({ id }: { id: string }) {
       <header className="space-y-2">
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-semibold tracking-tight">
-            {complaint.title}
+            <HashtagText text={complaint.title} />
           </h1>
           <ComplaintStatusBadge status={complaint.status} />
         </div>
@@ -264,7 +265,11 @@ export function ComplaintDetailBoard({ id }: { id: string }) {
         </CardHeader>
         <CardContent>
           <p className="text-sm whitespace-pre-wrap">
-            {complaint.description || "Tidak ada detail tambahan."}
+            {complaint.description ? (
+              <HashtagText text={complaint.description} />
+            ) : (
+              "Tidak ada detail tambahan."
+            )}
           </p>
         </CardContent>
       </Card>
@@ -285,7 +290,9 @@ export function ComplaintDetailBoard({ id }: { id: string }) {
               {updates.map((update) => (
                 <li key={update.id} className="space-y-1 border-l-2 pl-3">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm">{update.note}</p>
+                    <p className="text-sm">
+                      <HashtagText text={update.note} />
+                    </p>
                     {update.statusChange && (
                       <ComplaintStatusBadge status={update.statusChange} />
                     )}

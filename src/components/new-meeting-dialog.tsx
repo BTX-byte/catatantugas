@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { ChecklistEditor } from "@/components/checklist-editor";
 import { Plus } from "lucide-react";
 
 export type NewMeetingInput = {
@@ -88,7 +89,7 @@ export function NewMeetingDialog({
           </Button>
         }
       />
-      <DialogContent>
+      <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Catatan Meeting Baru</DialogTitle>
@@ -123,16 +124,12 @@ export function NewMeetingDialog({
                 value={agenda}
                 onChange={(e) => setAgenda(e.target.value)}
                 placeholder="Opsional"
+                className="min-h-28"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="meeting-notes">Poin penting</Label>
-              <Textarea
-                id="meeting-notes"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Opsional"
-              />
+              <Label>Poin penting</Label>
+              <ChecklistEditor value={notes} onChange={setNotes} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="meeting-decisions">Keputusan</Label>
@@ -141,6 +138,7 @@ export function NewMeetingDialog({
                 value={decisions}
                 onChange={(e) => setDecisions(e.target.value)}
                 placeholder="Opsional"
+                className="min-h-28"
               />
             </div>
           </div>

@@ -50,6 +50,7 @@ export function TaskBoard() {
 
   async function handleAdd(input: {
     title: string;
+    description?: string;
     reminderAt?: string;
     repeatInterval?: RepeatInterval;
   }) {
@@ -58,7 +59,7 @@ export function TaskBoard() {
       const response = await fetch("/api/tasks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: input.title }),
+        body: JSON.stringify({ title: input.title, description: input.description }),
       });
       if (!response.ok) {
         throw new Error(await parseErrorMessage(response, "Gagal menambah tugas."));
