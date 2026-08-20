@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -28,6 +29,9 @@ import {
 } from "@/components/ui/select";
 import { ComplaintStatusBadge } from "@/components/complaint-status-badge";
 import { HashtagText } from "@/components/hashtag-text";
+import { EditComplaintDialog } from "@/components/edit-complaint-dialog";
+import { DeleteComplaintDialog } from "@/components/delete-complaint-dialog";
+import type { ComplaintInput } from "@/components/complaint-form";
 import { Plus } from "lucide-react";
 import type { Complaint, ComplaintStatus, ComplaintUpdate } from "@/types/complaint";
 
@@ -167,6 +171,7 @@ function AddFollowUpDialog({
 }
 
 export function ComplaintDetailBoard({ id }: { id: string }) {
+  const router = useRouter();
   const [complaint, setComplaint] = useState<Complaint | null>(null);
   const [updates, setUpdates] = useState<ComplaintUpdate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -225,6 +230,34 @@ export function ComplaintDetailBoard({ id }: { id: string }) {
     toast.success("Tindak lanjut berhasil disimpan");
   }
 
+  async function handleEditComplaint(input: ComplaintInput) {
+    const response = await fetch(`/api/complaints/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      throw new Error(body?.error ?? "Gagal menyimpan perubahan.");
+    }
+    const updated: Complaint = await response.json();
+    setComplaint(updated);
+    toast.success("Keluhan berhasil diubah");
+  }
+
+  async function handleDeleteComplaint() {
+    try {
+      const response = await fetch(`/api/complaints/${id}`, { method: "DELETE" });
+      if (!response.ok && response.status !== 204) {
+        throw new Error("Gagal menghapus keluhan.");
+      }
+      toast.success("Keluhan berhasil dihapus");
+      router.push("/keluhan");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal menghapus keluhan.");
+    }
+  }
+
   if (loading) {
     return <p className="text-sm text-muted-foreground">Memuat keluhan...</p>;
   }
@@ -246,11 +279,18 @@ export function ComplaintDetailBoard({ id }: { id: string }) {
   return (
     <>
       <header className="space-y-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <h1 className="text-2xl font-semibold tracking-tight">
             <HashtagText text={complaint.title} />
           </h1>
           <ComplaintStatusBadge status={complaint.status} />
+          <div className="ml-auto flex items-center gap-0.5">
+            <EditComplaintDialog complaint={complaint} onSave={handleEditComplaint} />
+            <DeleteComplaintDialog
+              title={complaint.title}
+              onConfirm={handleDeleteComplaint}
+            />
+          </div>
         </div>
         <p className="text-sm text-muted-foreground">
           Tanggal kejadian: {formatDate(complaint.incidentDate)}

@@ -96,7 +96,7 @@ function EditTaskForm({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Opsional"
-            className="min-h-24"
+            className="min-h-32"
           />
         </div>
         <div className="space-y-2">
@@ -158,7 +158,7 @@ export function EditTaskDialog({
 }) {
   return (
     <Dialog open={!!task} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
         {task && (
           <EditTaskForm
             key={task.id}

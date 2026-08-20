@@ -7,6 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MeetingFollowUps } from "@/components/meeting-follow-ups";
 import { ChecklistView } from "@/components/checklist-view";
 import { HashtagText } from "@/components/hashtag-text";
+import { EditMeetingDialog } from "@/components/edit-meeting-dialog";
+import type { NewMeetingInput } from "@/components/meeting-form";
 import type { Meeting } from "@/types/meeting";
 
 function formatMeetingDate(iso: string) {
@@ -79,6 +81,21 @@ export function MeetingDetail({ id }: { id: string }) {
     }
   }
 
+  async function handleEditMeeting(input: NewMeetingInput) {
+    if (!meeting) return;
+    const response = await fetch(`/api/meetings/${meeting.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      throw new Error(body?.error ?? "Gagal menyimpan perubahan.");
+    }
+    const updated: Meeting = await response.json();
+    setMeeting(updated);
+  }
+
   const backLink = (
     <Link
       href="/meeting"
@@ -132,9 +149,12 @@ export function MeetingDetail({ id }: { id: string }) {
         {backLink}
 
         <header className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            <HashtagText text={meeting.title} />
-          </h1>
+          <div className="flex items-center gap-1">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              <HashtagText text={meeting.title} />
+            </h1>
+            <EditMeetingDialog meeting={meeting} onSave={handleEditMeeting} />
+          </div>
           <p className="text-sm text-muted-foreground">
             {formatMeetingDate(meeting.meetingDate)}
           </p>
