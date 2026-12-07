@@ -1,0 +1,17 @@
+{
+  "enabledPlugins": {
+    "bio-research@synced": false,
+    "commercial-legal@synced": false,
+    "legal@synced": false,
+    "sales@synced": false,
+    "zoom-plugin@synced": false,
+    "data@synced": false,
+    "design@synced": false,
+    "engineering@synced": false,
+    "enterprise-search@synced": false,
+    "marketing@synced": false,
+    "operations@synced": false,
+    "product-management@synced": false,
+    "productivity@synced": false
+  }
+}
