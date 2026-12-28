@@ -1,4 +1,5 @@
 {
+  "enabledMcpjsonServers": ["markitdown"],
   "enabledPlugins": {
     "bio-research@synced": false,
     "commercial-legal@synced": false,
